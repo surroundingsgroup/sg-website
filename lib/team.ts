@@ -127,13 +127,6 @@ export const team: TeamMember[] = [
     // photo: add headshot at /images/team/kyle-daniels.png when ready
   },
   {
-    slug: "loic-gergaud",
-    name: "Loic Gergaud",
-    role: "Creator",
-    department: "Production",
-    // photo: add headshot at /images/team/loic-gergaud.png when ready
-  },
-  {
     slug: "nicholas-nunez",
     name: "Nick Nunez",
     role: "Creator",

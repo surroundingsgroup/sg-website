@@ -24,11 +24,15 @@ export function JsonLd({ data }: JsonLdProps) {
   );
 }
 
+/** One id for the organization, so separate blocks describe the same entity. */
+const ORG_ID = `${site.url}/#organization`;
+
 /** Top-level Organization schema. Suitable for the root layout. */
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORG_ID,
     name: site.name,
     url: site.url,
     description: site.description,
@@ -57,6 +61,37 @@ export function organizationSchema() {
       description:
         "The largest multi-platform editorial and social ecosystem in premium marine.",
     },
+  };
+}
+
+/**
+ * Where the studio shoots, attached to the same Organization (matching @id)
+ * as the root-layout block. Homepage only — that's where the live list of
+ * general shoot areas is loaded. Florida regions, other states, then
+ * countries; never anything more specific than a region.
+ */
+export function areaServedSchema(coverage: {
+  florida: string[];
+  states: string[];
+  overseas: string[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: site.name,
+    url: site.url,
+    areaServed: [
+      { "@type": "State", name: "Florida" },
+      ...coverage.florida.map((name) => ({
+        "@type": "AdministrativeArea",
+        name: `${name}, Florida`,
+        containedInPlace: { "@type": "State", name: "Florida" },
+      })),
+      ...coverage.states.map((name) => ({ "@type": "State", name })),
+      { "@type": "Country", name: "United States" },
+      ...coverage.overseas.map((name) => ({ "@type": "Place", name })),
+    ],
   };
 }
 

@@ -14,6 +14,7 @@ import {
 import {
   servedAreas,
   studioLocation,
+  type MapLocation,
   type PortfolioPin,
   type RailItem,
 } from "@/lib/locations";
@@ -45,9 +46,14 @@ type Hovered = {
 export function GlobalReachMap({
   pins,
   rail,
+  served = servedAreas,
 }: {
   pins: PortfolioPin[];
   rail: RailItem[];
+  /** Areas-served markers. Defaults to the curated list; the homepage passes
+   *  that list plus the live, general areas (Florida regions + states) from
+   *  past shoots. */
+  served?: MapLocation[];
 }) {
   const router = useRouter();
   const railRef = useRef<HTMLUListElement>(null);
@@ -167,7 +173,7 @@ export function GlobalReachMap({
             </Marker>
 
             {/* Served-area pins — subtle taupe rings, non-clickable */}
-            {servedAreas.map((p) => (
+            {served.map((p) => (
               <Marker
                 key={`${p.city}-${p.coordinates[0]}`}
                 coordinates={p.coordinates}

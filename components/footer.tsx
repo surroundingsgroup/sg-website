@@ -58,6 +58,7 @@ export function Footer() {
             <FooterLink href="/about/team">Team</FooterLink>
             <FooterLink href="/about/nautical-network">Nautical Network</FooterLink>
             <FooterLink href="/journal">Journal</FooterLink>
+            <FooterLink href="/luxury-marketing-statistics">Luxury Marketing Statistics</FooterLink>
             <FooterLink href="/careers">Careers</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
           </FooterColumn>

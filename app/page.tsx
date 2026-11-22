@@ -10,6 +10,8 @@ import { GlobalReach } from "@/components/global-reach";
 import { CtaBanner } from "@/components/cta-banner";
 import { Footer } from "@/components/footer";
 import { portfolioPins, portfolioRail } from "@/lib/sanity/queries";
+import { getShootCoverage } from "@/lib/shoot-areas";
+import { JsonLd, areaServedSchema } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -36,8 +38,10 @@ export const metadata: Metadata = {
  */
 export default async function Home() {
   const [pins, rail] = await Promise.all([portfolioPins(), portfolioRail()]);
+  const coverage = await getShootCoverage(pins, rail);
   return (
     <>
+      <JsonLd data={areaServedSchema(coverage)} />
       <Nav />
       <Hero />
       <AboutSummary />
@@ -45,7 +49,7 @@ export default async function Home() {
       <ServicesGrid />
       <InsideStudio items={rail} />
       <WhatSetsUsApart />
-      <GlobalReach pins={pins} rail={rail} />
+      <GlobalReach pins={pins} rail={rail} coverage={coverage} />
       <CtaBanner />
       <Footer />
     </>

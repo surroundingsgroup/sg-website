@@ -448,6 +448,18 @@ export default async function VerticalDetailPage({ params }: RouteParams) {
       ) : (
         <CtaBanner />
       )}
+      <section className="bg-canvas px-6 lg:px-12 pb-16">
+        <div className="max-w-[1200px] mx-auto border-t border-neutral-200 pt-6 text-sm text-neutral-500">
+          Related:{" "}
+          <Link
+            href="/luxury-marketing-statistics"
+            className="underline underline-offset-2 hover:text-ink"
+          >
+            luxury marketing statistics
+          </Link>{" "}
+          for 2026.
+        </div>
+      </section>
       <Footer />
     </>
   );

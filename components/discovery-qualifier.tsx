@@ -151,7 +151,10 @@ export function DiscoveryQualifier() {
         <Field label="Email" name="email" type="email" required />
       </div>
 
-      <Field label="Company or brand" name="company" required />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <Field label="Company or brand" name="company" required />
+        <Field label="Phone (optional)" name="phone" type="tel" />
+      </div>
 
       <div>
         <label htmlFor="industry" className="caption text-neutral-600 mb-2 block">
@@ -263,7 +266,13 @@ function Field({
         type={type}
         required={required}
         autoComplete={
-          name === "email" ? "email" : name === "name" ? "name" : "organization"
+          name === "email"
+            ? "email"
+            : name === "name"
+              ? "name"
+              : name === "phone"
+                ? "tel"
+                : "organization"
         }
         className="w-full bg-canvas border border-neutral-300 px-4 py-3 text-base text-ink focus:outline-none focus:border-ink transition-colors"
       />

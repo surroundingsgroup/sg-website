@@ -1,6 +1,7 @@
 "use server";
 
 import { Resend } from "resend";
+import { addWebsiteLeadToIntake } from "@/lib/deal-intake";
 
 /**
  * Server action for the discovery-call qualifying form.
@@ -35,6 +36,7 @@ interface DiscoveryFields {
   name: string;
   email: string;
   company: string;
+  phone: string;
   industry: string;
   services: string[];
   timeline: string;
@@ -52,6 +54,7 @@ export async function submitDiscovery(
     name: String(formData.get("name") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
     company: String(formData.get("company") ?? "").trim(),
+    phone: String(formData.get("phone") ?? "").trim(),
     industry: String(formData.get("industry") ?? "").trim(),
     services: formData
       .getAll("services")
@@ -112,6 +115,28 @@ export async function submitDiscovery(
       messageId: result.data?.id,
     });
 
+    // Also drop the lead into the Monday "Deal Intake" group for review.
+    // Non-blocking: a Monday hiccup must never fail the booking or the email.
+    try {
+      const intake = await addWebsiteLeadToIntake({
+        name: data.name,
+        email: data.email,
+        company: data.company,
+        phone: data.phone || undefined,
+        vertical: data.industry || undefined,
+        services: data.services,
+        timeline: data.timeline || undefined,
+        message: data.message,
+      });
+      if (intake.ok) {
+        console.log("[Discovery] Intake deal created", { dealId: intake.dealId, contactId: intake.contactId });
+      } else if (!intake.skipped) {
+        console.error("[Discovery] Intake failed", intake.error);
+      }
+    } catch (err) {
+      console.error("[Discovery] Intake error:", err);
+    }
+
     return { ok: true };
   } catch (err) {
     console.error("[Discovery] Unexpected error:", err);
@@ -129,6 +154,7 @@ function renderHtml(f: DiscoveryFields): string {
     { label: "Email", value: f.email },
     { label: "Company", value: f.company },
   ];
+  if (f.phone) rows.push({ label: "Phone", value: f.phone });
   if (f.industry) rows.push({ label: "Industry", value: f.industry });
   if (f.services.length)
     rows.push({ label: "Looking for", value: f.services.join(", ") });
@@ -189,6 +215,7 @@ function renderText(f: DiscoveryFields): string {
     `Email:      ${f.email}`,
     `Company:    ${f.company}`,
   ];
+  if (f.phone) lines.push(`Phone:      ${f.phone}`);
   if (f.industry) lines.push(`Industry:   ${f.industry}`);
   if (f.services.length) lines.push(`Looking for: ${f.services.join(", ")}`);
   if (f.timeline) lines.push(`Timeline:   ${f.timeline}`);

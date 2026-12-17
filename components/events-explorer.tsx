@@ -4,7 +4,6 @@ import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   EVENT_VERTICALS,
-  awayLabel,
   upcomingEvents,
   verticalLabel,
   type EventRegion,
@@ -16,6 +15,9 @@ type VerticalFilter = "all" | EventVertical;
 type RegionFilter = "all" | EventRegion;
 
 const DEFAULT_VISIBLE = 12;
+
+/** Lowercase, accents stripped, so "dusseldorf" finds "Düsseldorf". */
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /**
  * The events calendar: every recurring show and conference across our
@@ -43,6 +45,7 @@ function ExplorerFromUrl({ today }: { today: string }) {
 function Explorer({ today, initialVertical }: { today: string; initialVertical: VerticalFilter }) {
   const [vertical, setVertical] = useState<VerticalFilter>(initialVertical);
   const [region, setRegion] = useState<RegionFilter>("all");
+  const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [inquiry, setInquiry] = useState<EventInquiryTarget | null>(null);
   const closeInquiry = useCallback(() => setInquiry(null), []);
@@ -56,10 +59,15 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
     window.history.replaceState(null, "", url.toString());
   }
 
-  const events = useMemo(
-    () => upcomingEvents(today).filter(({ event }) => (vertical === "all" || event.vertical === vertical) && (region === "all" || event.region === region)),
-    [today, vertical, region],
-  );
+  const events = useMemo(() => {
+    const q = fold(query.trim());
+    return upcomingEvents(today).filter(
+      ({ event }) =>
+        (vertical === "all" || event.vertical === vertical) &&
+        (region === "all" || event.region === region) &&
+        (!q || fold(`${event.name} ${event.location} ${event.type} ${verticalLabel(event.vertical)}`).includes(q)),
+    );
+  }, [today, vertical, region, query]);
   const shown = expanded ? events : events.slice(0, DEFAULT_VISIBLE);
 
   const chip = (active: boolean) =>
@@ -68,7 +76,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
   return (
     <div>
       {/* Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
+      <div className="mb-8 space-y-6">
         <div>
           <p className="caption text-neutral-500 mb-3">Vertical</p>
           <div className="flex flex-wrap gap-2">
@@ -82,23 +90,42 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
             ))}
           </div>
         </div>
-        <div className="shrink-0">
-          <p className="caption text-neutral-500 mb-3">Region</p>
-          <div className="inline-flex border border-neutral-300">
-            {(["all", "US", "International"] as RegionFilter[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  setRegion(r);
-                  setExpanded(false);
-                }}
-                aria-pressed={region === r}
-                className={`px-3.5 py-2 text-sm transition-colors ${region === r ? "bg-ink text-canvas" : "text-neutral-700 hover:text-ink"}`}
-              >
-                {r === "all" ? "All" : r === "US" ? "US" : "International"}
-              </button>
-            ))}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+          <div className="w-full sm:max-w-sm">
+            <label htmlFor="event-search" className="caption text-neutral-500 mb-3 block">
+              Search
+            </label>
+            <input
+              id="event-search"
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setExpanded(false);
+              }}
+              placeholder="Show, city or type"
+              autoComplete="off"
+              className="w-full bg-canvas border border-neutral-300 px-4 py-2 text-base sm:text-sm text-ink placeholder:text-neutral-400 focus:outline-none focus:border-ink transition-colors"
+            />
+          </div>
+          <div className="shrink-0">
+            <p className="caption text-neutral-500 mb-3">Region</p>
+            <div className="inline-flex border border-neutral-300">
+              {(["all", "US", "International"] as RegionFilter[]).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    setRegion(r);
+                    setExpanded(false);
+                  }}
+                  aria-pressed={region === r}
+                  className={`px-3.5 py-2 text-sm transition-colors ${region === r ? "bg-ink text-canvas" : "text-neutral-700 hover:text-ink"}`}
+                >
+                  {r === "all" ? "All" : r === "US" ? "US" : "International"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -106,7 +133,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
       {/* Agenda */}
       {shown.length > 0 ? (
         <ul className="border-t border-ink/15">
-          {shown.map(({ event, monthShort, when, year, monthsAway }) => (
+          {shown.map(({ event, monthShort, dayLabel, when, year, away }) => (
             <li key={event.id}>
               <button
                 type="button"
@@ -119,7 +146,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
                 <span className="flex flex-col">
                   <span className="font-sans font-extrabold text-2xl lg:text-3xl leading-none tracking-tight text-ink uppercase">{monthShort}</span>
                   <span className="mt-1.5 text-xs text-neutral-500">
-                    {when.split(" ")[0]} · {year}
+                    {dayLabel} · {year}
                   </span>
                 </span>
 
@@ -146,7 +173,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
                 <span className="hidden md:block caption text-neutral-500">{verticalLabel(event.vertical)}</span>
 
                 {/* How far out (desktop) */}
-                <span className="hidden md:block text-sm text-neutral-600">{awayLabel(monthsAway)}</span>
+                <span className="hidden md:block text-sm text-neutral-600">{away}</span>
 
                 {/* Action */}
                 <span className="flex items-center gap-2 justify-end text-neutral-400 group-hover:text-ink transition-colors duration-300">
@@ -160,7 +187,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
           ))}
         </ul>
       ) : (
-        <div className="border border-dashed border-neutral-300 px-6 py-14 text-center text-neutral-600">No events match those filters.</div>
+        <div className="border border-dashed border-neutral-300 px-6 py-14 text-center text-neutral-600">No events match. Try another search, or suggest the event below.</div>
       )}
 
       <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
@@ -181,7 +208,7 @@ function Explorer({ today, initialVertical }: { today: string; initialVertical: 
       </div>
 
       <p className="mt-6 text-sm text-neutral-500 max-w-2xl">
-        Typical timing shown. Dates move from year to year, so confirm with the organizer before you book travel.
+        Exact dates are the organizer&apos;s announced dates. Where next year&apos;s aren&apos;t out yet we show typical timing, so confirm with the organizer before you book travel.
       </p>
 
       {inquiry && <EventInquiryDialog target={inquiry} onClose={closeInquiry} />}

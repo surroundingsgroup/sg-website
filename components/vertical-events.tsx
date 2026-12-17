@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EVENT_VERTICALS, awayLabel, upcomingEvents, todayEastern, type EventVertical } from "@/lib/events";
+import { EVENT_VERTICALS, upcomingEvents, todayEastern, type EventVertical } from "@/lib/events";
 
 /**
  * "Where the industry gathers": the next few shows for one vertical, on its
@@ -32,7 +32,7 @@ export function VerticalEvents({ slug }: { slug: string }) {
         </header>
 
         <ul className="border-t border-ink/15">
-          {events.map(({ event, monthShort, when, year, monthsAway }) => (
+          {events.map(({ event, monthShort, dayLabel, year, away }) => (
             <li key={event.id}>
               <Link
                 href={href}
@@ -41,7 +41,7 @@ export function VerticalEvents({ slug }: { slug: string }) {
                 <span className="flex flex-col">
                   <span className="font-sans font-extrabold text-2xl lg:text-3xl leading-none tracking-tight text-ink uppercase">{monthShort}</span>
                   <span className="mt-1.5 text-xs text-neutral-500">
-                    {when.split(" ")[0]} · {year}
+                    {dayLabel} · {year}
                   </span>
                 </span>
                 <span className="min-w-0">
@@ -59,7 +59,7 @@ export function VerticalEvents({ slug }: { slug: string }) {
                     )}
                   </span>
                 </span>
-                <span className="hidden md:block text-sm text-neutral-600">{awayLabel(monthsAway)}</span>
+                <span className="hidden md:block text-sm text-neutral-600">{away}</span>
                 <span className="flex justify-end text-neutral-400 group-hover:text-ink transition-colors duration-300">
                   <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden>
                     <path d="M0 6h16M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />

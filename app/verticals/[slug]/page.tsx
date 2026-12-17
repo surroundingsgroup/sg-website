@@ -11,6 +11,7 @@ import { services } from "@/lib/services";
 import { getProjectsByVertical, getVerticalPins } from "@/lib/sanity/queries";
 import { PortfolioGrid } from "@/components/portfolio-grid";
 import { VerticalMap } from "@/components/vertical-map";
+import { VerticalEvents } from "@/components/vertical-events";
 import { site } from "@/lib/site";
 import {
   JsonLd,
@@ -37,6 +38,9 @@ function withHighlight(text: string, phrase?: string) {
     </>
   );
 }
+
+// The events section rolls forward as shows pass, so rebuild daily.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return verticals.map((v) => ({ slug: v.slug }));
@@ -302,6 +306,9 @@ export default async function VerticalDetailPage({ params }: RouteParams) {
           </div>
         </section>
       )}
+
+      {/* Upcoming shows + conferences for this vertical (links to /events) */}
+      <VerticalEvents slug={vertical.slug} />
 
       {/* Capabilities tuned to this category */}
       <section className="bg-[#EFE7DA] py-20 lg:py-28 px-6 lg:px-12">

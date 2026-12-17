@@ -90,6 +90,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             <MenuLink href="/about/team" onClick={onClose}>Team</MenuLink>
             <MenuLink href="/about/nautical-network" onClick={onClose}>Nautical Network</MenuLink>
             <MenuLink href="/journal" onClick={onClose}>Journal</MenuLink>
+            <MenuLink href="/events" onClick={onClose}>Events Calendar</MenuLink>
             <MenuLink href="/careers" onClick={onClose}>Careers</MenuLink>
             <MenuLink href="/contact" onClick={onClose}>Contact</MenuLink>
           </MenuColumn>
